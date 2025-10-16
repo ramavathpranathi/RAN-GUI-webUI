@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RAN GUI Development Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --secondary: #0ea5e9;
+      --dark: #1e293b;
+      --darker: #0f172a;
+      --light: #f1f5f9;
+      --card: #ffffff;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #e6f7ff 100%);
+      color: #334155;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    
+    /* Header styling */
+    .topbar {
+      background: linear-gradient(90deg, var(--darker) 0%, var(--dark) 100%);
+      color: white;
+      padding: 1.25rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .topbar::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, 
+        rgba(30, 64, 175, 0.6) 0%, 
+        rgba(59, 130, 246, 0.4) 50%, 
+        rgba(30, 64, 175, 0.6) 100%);
+      animation: gradientShift 8s ease infinite;
+      background-size: 200% 200%;
+    }
+    
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 1;
+    }
+    
+    .logo-icon {
+      background: var(--secondary);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: pulse 2s infinite;
+    }
+    
+    .logo-text {
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, #38bdf8 0%, #bfdbfe 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    /* Layout styling */
+    .layout {
+      display: flex;
+      min-height: calc(100vh - 76px);
+    }
+    
+    /* Sidebar styling */
+    .sidebar {
+      width: 280px;
+      background: linear-gradient(180deg, var(--dark) 0%, var(--darker) 100%);
+      color: #e2e8f0;
+      padding: 1.5rem 0;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 4px 0 10px rgba(0, 0, 0, 0.1);
+      z-index: 10;
+    }
+    
+    .sidebar-title {
+      padding: 0 1.5rem 1.5rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .sidebar-title i {
+      color: var(--secondary);
+    }
+    
+    .nav-links {
+      padding: 1rem 0;
+    }
+    
+    .nav-item {
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+   
+    .nav-item:hover {
+      background: rgba(30, 64, 175, 0.3);
+      color: #bfdbfe;
+    }
+    
+    .nav-item:hover::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 4px;
+      background: var(--secondary);
+    }
+    
+    .nav-item.active {
+      background: rgba(30, 64, 175, 0.4);
+      color: white;
+    }
+    
+    .nav-item.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 4px;
+      background: var(--secondary);
+    }
+    
+    .nav-item i {
+      width: 24px;
+      text-align: center;
+      color: var(--secondary);
+    }
+    
+    /* Main content styling */
+    .main {
+      flex-grow: 1;
+      padding: 2rem;
+      overflow-y: auto;
+      background: rgba(241, 245, 249, 0.6);
+    }
+    
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+    
+    .dashboard-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--darker);
+      position: relative;
+      display: inline-block;
+    }
+    
+    .dashboard-title::after {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      left: 0;
+      width: 60px;
+      height: 4px;
+      background: var(--secondary);
+      border-radius: 2px;
+    }
+    
+    .stats-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .stat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .stat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    
+    .stat-title {
+      font-size: 1rem;
+      font-weight: 500;
+      color: #64748b;
+    }
+    
+    .stat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+    
+    .stat-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--dark);
+      margin-bottom: 0.5rem;
+    }
+    
+    .stat-footer {
+      font-size: 0.9rem;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    
+    /* gNodeB styling */
+    .gNodeB {
+      background: var(--card);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      transition: all 0.3s ease;
+      border-left: 4px solid var(--primary);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .gNodeB:hover {
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+      transform: translateY(-3px);
+    }
+    
+    .gNodeB-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    
+    .gNodeB-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .gNodeB-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.2rem;
+    }
+    
+    .gNodeB-name {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--darker);
+      background: none;
+      border: none;
+      padding: 0.5rem 0.75rem;
+      border-radius: 6px;
+      transition: all 0.3s ease;
+      width: 220px;
+    }
+    
+    .gNodeB-name:focus {
+      outline: none;
+      background: rgba(37, 99, 235, 0.1);
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+    
+    .header-buttons {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    
+    .btn {
+      padding: 0.6rem 1.2rem;
+      border-radius: 8px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: none;
+      font-size: 0.95rem;
+    }
+    
+    .btn i {
+      font-size: 0.9rem;
+    }
+    
+    .btn-edit {
+      background: rgba(245, 158, 11, 0.1);
+      color: #f59e0b;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+    
+    .btn-edit:hover {
+      background: rgba(245, 158, 11, 0.2);
+    }
+    
+    .btn-save {
+      background: rgba(16, 185, 129, 0.1);
+      color: #10b981;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    
+    .btn-save:hover {
+      background: rgba(16, 185, 129, 0.2);
+    }
+    
+    .btn-delete {
+      background: rgba(239, 68, 68, 0.1);
+      color: #ef4444;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+    
+    .btn-delete:hover {
+      background: rgba(239, 68, 68, 0.2);
+    }
+    
+    .params {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.2rem;
+    }
+    
+    .param {
+      background: #f8fafc;
+      padding: 1.2rem;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      transition: all 0.3s ease;
+    }
+    
+    .param:hover {
+      border-color: var(--primary);
+      background: white;
+      box-shadow: 0 4px 8px rgba(37, 99, 235, 0.1);
+      transform: translateY(-3px);
+    }
+    
+    .param-label {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #64748b;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .param-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: var(--darker);
+      padding: 0.5rem 0;
+      border-bottom: 2px solid #e2e8f0;
+      transition: border-color 0.3s ease;
+    }
+    
+    .param-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    
+    /* Add form styling */
+    #addForm {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+      margin-top: 1.5rem;
+      display: none;
+      animation: fadeIn 0.5s ease;
+      border-top: 4px solid var(--success);
+    }
+    
+    .form-header {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--darker);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1.2rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .form-label {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #64748b;
+      margin-bottom: 0.5rem;
+    }
+    
+    .form-input {
+      padding: 0.8rem 1rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+    }
+    
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+    }
+    
+    .form-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: flex-end;
+    }
+    
+    .btn-submit {
+      background: linear-gradient(135deg, var(--success) 0%, #059669 100%);
+      color: white;
+      padding: 0.8rem 1.5rem;
+      font-weight: 500;
+    }
+    
+    .btn-cancel {
+      background: #f1f5f9;
+      color: #64748b;
+    }
+    
+    .btn-submit:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(16, 185, 129, 0.3);
+    }
+    
+    .btn-cancel:hover {
+      background: #e2e8f0;
+    }
+
+    /* Notification styling */
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 15px 20px;
+      border-radius: 5px;
+      color: white;
+      font-weight: bold;
+      z-index: 1000;
+      min-width: 300px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .notification.success {
+      background-color: #28a745;
+    }
+
+    .notification.error {
+      background-color: #dc3545;
+    }
+
+    .notification .close-btn {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+      margin-left: auto;
+    }
+
+    .notification .close-btn:hover {
+      opacity: 0.7;
+    }
+    
+    /* Animations */
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.5); }
+      70% { box-shadow: 0 0 0 12px rgba(56, 189, 248, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* Responsive design */
+    @media (max-width: 992px) {
+      .layout {
+        flex-direction: column;
+      }
+      
+      .sidebar {
+        width: 100%;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .gNodeB-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      
+      .header-buttons {
+        width: 100%;
+      }
+      
+      .btn {
+        flex: 1;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="logo">
+      <div class="logo-icon"><i class="fas fa-satellite-dish"></i></div>
+      <div class="logo-text">RAN GUI Development</div>
+    </div>
+  </div>
+  
+  <div class="layout">
+    <div class="sidebar">
+      <div class="sidebar-title">
+        <i class="fas fa-chart-line"></i> Dashboard
+      </div>
+      <div class="nav-links">
+        <div class="nav-item active" onclick="scrollToNode('gNodeB1')">
+          <i class="fas fa-tower-cell"></i> gNodeB1
+        </div>
+        <div class="nav-item" onclick="document.getElementById('addForm').style.display='block'">
+          <i class="fas fa-plus-circle"></i> Add New gNodeB
+        </div>
+        <div class="nav-item">
+          <i class="fas fa-cog"></i> System Settings
+        </div>
+      </div>
+    </div>
+    
+    <div class="main">
+      <div class="dashboard-header">
+        <h1 class="dashboard-title">gNodeB Management</h1>
+        <div class="actions">
+          <button class="btn btn-submit" onclick="document.getElementById('addForm').style.display='block'">
+            <i class="fas fa-plus"></i> Add New gNodeB
+          </button>
+        </div>
+      </div>
+      
+      <div class="stats-container">
+        <div class="stat-card">
+          <div class="stat-header">
+            <div class="stat-title">Active gNodeBs</div>
+            <div class="stat-icon" style="background: rgba(37, 99, 235, 0.1); color: var(--primary);">
+              <i class="fas fa-tower-cell"></i>
+            </div>
+          </div>
+          <div class="stat-value">2</div>
+          <div class="stat-footer">
+            <i class="fas fa-arrow-up" style="color: var(--success);"></i>
+            <span>3 new this week</span>
+          </div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-header">
+            <div class="stat-title">Network Throughput</div>
+            <div class="stat-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--success);">
+              <i class="fas fa-bolt"></i>
+            </div>
+          </div>
+          <div class="stat-value">2.4 Gbps</div>
+          <div class="stat-footer">
+            <i class="fas fa-arrow-up" style="color: var(--success);"></i>
+            <span>12% increase</span>
+          </div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-header">
+            <div class="stat-title">Connected Devices</div>
+            <div class="stat-icon" style="background: rgba(245, 158, 11, 0.1); color: var(--warning);">
+              <i class="fas fa-mobile-alt"></i>
+            </div>
+          </div>
+          <div class="stat-value">2</div>
+          <div class="stat-footer">
+            <i class="fas fa-arrow-down" style="color: var(--danger);"></i>
+            <span>2% decrease</span>
+          </div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-header">
+            <div class="stat-title">System</div>
+            <div class="stat-icon" style="background: rgba(14, 165, 233, 0.1); color: var(--secondary);">
+              <i class="fas fa-heartbeat"></i>
+            </div>
+          </div>
+          <div class="stat-value">98.7%</div>
+          <div class="stat-footer">
+            <i class="fas fa-check-circle" style="color: var(--success);"></i>
+            <span>All systems operational</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ✅ gNodeB1 - VALUES FROM YOUR ACTUAL CONFIG FILE -->
+      <div class="gNodeB" id="gNodeB1">
+        <form id="gNodeB1-form">
+        <div class="gNodeB-header">
+          <div class="gNodeB-title">
+            <div class="gNodeB-icon">
+              <i class="fas fa-tower-cell"></i>
+            </div>
+            <input class="gNodeB-name" name="Name" value="gNodeB1" />
+          </div>
+          <div class="header-buttons">
+            <button type="button" class="btn btn-edit">
+              <i class="fas fa-edit"></i> Edit
+            </button>
+            <button type="submit" class="btn btn-save">
+              <i class="fas fa-save"></i> Save
+            </button>
+            <button type="button" class="btn btn-delete" onclick="deleteGNodeB('gNodeB1')">
+              <i class="fas fa-trash-alt"></i> Delete
+            </button>
+          </div>
+        </div>
+        <div class="params">
+          <!-- ✅ FREQUENCY: From config absoluteFrequencySSB = 621312; -->
+          <div class="param">
+            <div class="param-label"><i class="fas fa-wave-square"></i> Frequency</div>
+            <input class="param-input" name="Frequency" value="" placeholder="SSB Frequency" />
+          </div>
+          <!-- ✅ POWER: From config ssPBCH_BlockPower = -25; -->
+          <div class="param">
+            <div class="param-label"><i class="fas fa-bolt"></i> Power</div>
+            <input class="param-input" name="Power" value="" placeholder="Power (dBm)" />
+          </div>
+          <!-- ✅ SST: From config plmn_list sst = 3 -->
+          <div class="param">
+            <div class="param-label"><i class="fas fa-microchip"></i> SST</div>
+            <input class="param-input" name="SST" value="" placeholder="SST" />
+          </div>
+          <!-- ✅ CELL ID: From config physCellId = 0; -->
+          <div class="param">
+            <div class="param-label"><i class="fas fa-ruler-combined"></i> Cell ID</div>
+            <input class="param-input" name="CellID" value="" placeholder="Physical Cell ID" />
+          </div>
+          <!-- ✅ GNB ADDRESS: From config GNB_IPV4_ADDRESS_FOR_NG_AMF = "127.0.0.1"; -->
+          <div class="param">
+            <div class="param-label"><i class="fas fa-server"></i> GNB Address</div>
+            <input class="param-input" name="GNB_Address" value="" placeholder="GNB IPv4" />
+          </div>
+          <!-- ✅ AMF ADDRESS: From config amf_ip_address = ({ ipv4 = "127.0.0.1"; }); -->
+          <div class="param">
+            <div class="param-label"><i class="fas fa-server"></i> AMF Address</div>
+            <input class="param-input" name="AMF_Address" value="" placeholder="AMF IPv4" />
+          </div>
+          <!-- ✅ SDR ADDRESS: From config RUs section -->
+          <div class="param">
+            <div class="param-label"><i class="fas fa-server"></i> SDR Address</div>
+            <input class="param-input" name="SDR_Address" value="" placeholder="SDR configuration string" />
+          </div>
+          <!-- ✅ SD: From config plmn_list sd = 0x030609; -->
+          <div class="param">
+            <div class="param-label"><i class="fas fa-fingerprint"></i> SD</div>
+            <input class="param-input" name="SD" value="" placeholder="0x......" />
+          </div>
+          <!-- ✅ MCC: From config plmn_list mcc = 001; -->
+          <div class="param">
+            <div class="param-label"><i class="fas fa-flag"></i> MCC</div>
+            <input class="param-input" name="MCC" value="" placeholder="MCC" />
+          </div>
+          <!-- ✅ TAC: From config tracking_area_code = 3; -->
+          <div class="param">
+            <div class="param-label"><i class="fas fa-map-marker-alt"></i> TAC</div>
+            <input class="param-input" name="TAC" value="" placeholder="TAC" />
+          </div>
+          <!-- ✅ MNC: From config plmn_list mnc = 01; -->
+          <div class="param">
+            <div class="param-label"><i class="fas fa-sim-card"></i> MNC</div>
+            <input class="param-input" name="MNC" value="" placeholder="MNC" />
+          </div>
+          <!-- ✅ SRS: From config do_SRS = 0; -->
+          <div class="param">
+            <div class="param-label"><i class="fas fa-signal"></i> SRS</div>
+            <input class="param-input" name="SRS" value="" placeholder="SRS" />
+          </div>
+        </div>
+        </form>
+      </div>
+
+      <!-- Add New gNodeB Form -->
+      <div id="addForm">
+        <div class="form-header">
+          <i class="fas fa-plus-circle"></i> New gNodeB Parameters
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Frequency</label>
+            <input class="form-input" name="Frequency" placeholder="e.g., 621312" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Power</label>
+            <input class="form-input" name="Power" placeholder="e.g., -25" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">SST</label>
+            <input class="form-input" name="SST" placeholder="e.g., 3" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Cell ID</label>
+            <input class="form-input" name="CellID" placeholder="e.g., 0" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">GNB Address</label>
+            <input class="form-input" name="GNB_Address" placeholder="e.g., 127.0.0.1" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">AMF Address</label>
+            <input class="form-input" name="AMF_Address" placeholder="e.g., 127.0.0.1" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">SDR Address</label>
+            <input class="form-input" name="SDR_Address" placeholder="SDR configuration string" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">SD</label>
+            <input class="form-input" name="SD" placeholder="e.g., 0x030609" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">MCC</label>
+            <input class="form-input" name="MCC" placeholder="e.g., 001" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">TAC</label>
+            <input class="form-input" name="TAC" placeholder="e.g., 3" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">MNC</label>
+            <input class="form-input" name="MNC" placeholder="e.g., 01" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">SRS</label>
+            <input class="form-input" name="SRS" placeholder="e.g., 0" />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-cancel" onclick="document.getElementById('addForm').style.display='none'">
+            Cancel
+          </button>
+          <button class="btn btn-submit" id="addFormSubmit">
+            <i class="fas fa-plus"></i> Create gNodeB
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Notification function
+    function showNotification(message, type) {
+      // Create notification element
+      const notification = document.createElement('div');
+      notification.className = `notification ${type}`;
+      notification.innerHTML = `
+        <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-triangle'}"></i>
+        <span>${message}</span>
+        <button onclick="this.parentElement.remove()" class="close-btn">×</button>
+      `;
+      
+      // Add to page
+      document.body.appendChild(notification);
+      
+      // Auto remove after 5 seconds
+      setTimeout(() => {
+        if (notification.parentElement) {
+          notification.remove();
+        }
+      }, 5000);
+    }
+
+    // Form submission handler
+    function attachFormHandler(formId) {
+      const form = document.getElementById(formId);
+      
+      if (form) {
+        form.addEventListener('submit', function(e) {
+          e.preventDefault(); // Prevent default form submission
+          
+          console.log('Form submit event triggered for:', formId);
+          
+          // Get all form data
+          const formData = new FormData(form);
+          const data = {};
+          
+          // Convert FormData to regular object for logging
+          for (let [key, value] of formData.entries()) {
+            data[key] = value;
+            console.log(`Form field: ${key} = ${value}`);
+          }
+          
+          // Show loading state
+          const saveBtn = form.querySelector('.btn-save');
+          const originalText = saveBtn.innerHTML;
+          saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+          saveBtn.disabled = true;
+          
+          // Send POST request to Flask backend
+          fetch('/update-config', {
+            method: 'POST',
+            body: formData
+          })
+          .then(response => {
+            console.log('Response status:', response.status);
+            return response.json();
+          })
+          .then(result => {
+            console.log('Update result:', result);
+            
+            if (result.status === 'success') {
+              // Show success message
+              showNotification('Configuration updated successfully!', 'success');
+              console.log('Updated parameters:', result.updated);
+            } else {
+              // Show error message
+              showNotification(`Error: ${result.message}`, 'error');
+              console.error('Update failed:', result);
+            }
+          })
+          .catch(error => {
+            console.error('Network error:', error);
+            showNotification('Network error occurred while updating configuration', 'error');
+          })
+          .finally(() => {
+            // Restore button state
+            saveBtn.innerHTML = originalText;
+            saveBtn.disabled = false;
+          });
+        });
+      }
+    }
+
+    // Scroll to node function
+    function scrollToNode(nodeId) {
+      const element = document.getElementById(nodeId);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    // Delete gNodeB function
+    function deleteGNodeB(id) {
+      const el = document.getElementById(id);
+      if (el && confirm(`Delete ${id}?`)) {
+        el.remove();
+        // Remove from sidebar
+        document.querySelectorAll('.nav-item').forEach(item => {
+          if (item.textContent.includes(id)) {
+            item.remove();
+          }
+        });
+        showNotification(`${id} deleted successfully`, 'success');
+      }
+    }
+
+    // Initialize when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('Page loaded, initializing form handlers...');
+      
+      // Attach form handlers to existing forms
+      attachFormHandler('gNodeB1-form');
+      // No gNodeB2
+      
+      // Handle navigation clicks
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.addEventListener('click', function () {
+          document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+          this.classList.add('active');
+        });
+      });
+
+      // Populate form values from backend
+      fetch('/get-config')
+        .then(r => r.json())
+        .then(res => {
+          if (res.status === 'success' && res.values) {
+            const form = document.getElementById('gNodeB1-form');
+            Object.entries(res.values).forEach(([name, value]) => {
+              const input = form.querySelector(`[name="${name}"]`);
+              if (input) input.value = value;
+            });
+            console.log('Form populated from config:', res.values);
+          } else {
+            console.warn('Failed to load config:', res);
+          }
+        })
+        .catch(err => console.error('Error fetching config:', err));
+
+      // Handle Add Form submission
+      const addForm = document.getElementById('addForm');
+      const addButton = document.getElementById('addFormSubmit');
+      
+      if (addButton) {
+        addButton.addEventListener('click', function(e) {
+          e.preventDefault();
+          
+          // Get form data
+          const inputs = addForm.querySelectorAll('.form-input');
+          const formData = new FormData();
+          
+          inputs.forEach(input => {
+            if (input.name && input.value.trim()) {
+              formData.append(input.name, input.value.trim());
+            }
+          });
+          
+          // Show loading state
+          addButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
+          addButton.disabled = true;
+          
+          // Send to backend
+          fetch('/update-config', {
+            method: 'POST',
+            body: formData
+          })
+          .then(response => response.json())
+          .then(result => {
+            if (result.status === 'success') {
+              showNotification('New gNodeB created successfully!', 'success');
+              // Clear form
+              inputs.forEach(input => input.value = '');
+              // Hide form
+              addForm.style.display = 'none';
+            } else {
+              showNotification(`Error: ${result.message}`, 'error');
+            }
+          })
+          .catch(error => {
+            showNotification('Error creating gNodeB', 'error');
+            console.error('Error:', error);
+          })
+          .finally(() => {
+            addButton.innerHTML = '<i class="fas fa-plus"></i> Create gNodeB';
+            addButton.disabled = false;
+          });
+        });
+      }
+
+      console.log('Form handlers initialized successfully');
+    });
+  </script>
+</body>
+</html>
